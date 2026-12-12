@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caloreal — Catat Kalori & Stok Kulkas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            card: '#FFFFFF',
+            borderWarm: '#EAE4D9',
+            emeraldFresh: '#2F7D57',
+            emeraldLight: '#E8F3ED',
+            honey: '#E9A83B',
+            honeyLight: '#FDF5E6',
+            coral: '#D95D4E',
+            coralLight: '#FCEEEB',
+            charcoal: '#1E2B24',
+            mutedText: '#5C6B63'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(30, 43, 36, 0.06)',
+            lift: '0 12px 32px -6px rgba(30, 43, 36, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="antialiased selection:bg-emeraldLight selection:text-emeraldFresh">
+
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <div id="authSection" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-borderWarm shadow-lift p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-emeraldFresh text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-charcoal leading-none">Caloreal</h1>
+          <p class="text-xs font-medium text-mutedText mt-1">Pantau kalori harian & isi kulkas</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 p-1 bg-cream rounded-2xl border border-borderWarm">
+        <button id="tabBtnLogin" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-white text-emeraldFresh shadow-sm transition-all">Masuk</button>
+        <button id="tabBtnRegister" type="button" class="py-2 rounded-xl text-xs font-bold text-mutedText hover:text-charcoal transition-all">Daftar</button>
+      </div>
+
+      <div id="authAlert" class="hidden p-3 rounded-2xl bg-coralLight border border-coral/30 text-coral text-xs font-bold"></div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-mutedText mb-1.5">Email</label>
+          <input type="email" id="loginEmail" required placeholder="nama@email.com" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-mutedText mb-1.5">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldFresh hover:bg-emerald-800 text-white font-extrabold text-sm shadow-sm transition-all active:scale-[0.99]">
+          Masuk
+        </button>
+      </form>
+
+      <form id="registerForm" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-mutedText mb-1">Nama</label>
+          <input type="text" id="regNama" required placeholder="Richard" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-mutedText mb-1">Email</label>
+            <input type="email" id="regEmail" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-mutedText mb-1">Password</label>
+            <input type="password" id="regPassword" required placeholder="Min. 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-mutedText mb-1">Berat (kg)</label>
+            <input type="number" id="regBerat" value="65" required class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-mutedText mb-1">Tinggi (cm)</label>
+            <input type="number" id="regTinggi" value="170" required class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-mutedText mb-1">Usia</label>
+            <input type="number" id="regUsia" value="20" required class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-mutedText mb-1">Gender</label>
+            <select id="regGender" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh">
+              <option value="Male">Laki-laki</option>
+              <option value="Female">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-mutedText mb-1">Aktivitas</label>
+            <select id="regAktivitas" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh">
+              <option value="Sedentary">Jarang gerak (0x)</option>
+              <option value="Semi-Active">Ringan (1–2x/mgg)</option>
+              <option value="Normal" selected>Sedang (3x/mgg)</option>
+              <option value="Active">Aktif (4–5x/mgg)</option>
+              <option value="Very Active">Sangat aktif (6–7x/mgg)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-mutedText mb-1">Target</label>
+          <select id="regTujuan" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh">
+            <option value="lose">Turunkan BB (-400 kkal)</option>
+            <option value="maintain" selected>Jaga BB</option>
+            <option value="gain">Naikkan BB (+350 kkal)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldFresh hover:bg-emerald-800 text-white font-extrabold text-sm shadow-sm transition-all active:scale-[0.99]">
+          Buat Akun
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appSection" class="hidden">
+
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-borderWarm shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+          <a href="#home" class="flex items-center gap-2.5 group">
+            <div class="w-9 h-9 rounded-xl bg-emeraldFresh text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="block text-sm sm:text-base font-extrabold tracking-tight text-charcoal leading-none">Caloreal</span>
+              <span class="block text-[11px] font-medium text-mutedText mt-0.5">Kalori & Kulkas</span>
+            </div>
+          </a>
+
+          <nav class="flex items-center gap-1 bg-white p-1 rounded-2xl border border-borderWarm shadow-sm order-3 md:order-2 w-full md:w-auto justify-around md:justify-center">
+            <a href="#home" data-section="home" class="nav-link active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-mutedText hover:text-emeraldFresh transition-colors">Hari Ini</a>
+            <a href="#fridge" data-section="fridge" class="nav-link px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-mutedText hover:text-emeraldFresh transition-colors">Kulkas</a>
+            <a href="#logs" data-section="logs" class="nav-link px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-mutedText hover:text-emeraldFresh transition-colors">Riwayat</a>
+          </nav>
+
+          <button id="btnOpenProfile" type="button" class="order-2 md:order-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white border border-borderWarm hover:border-emeraldFresh hover:bg-emeraldLight/40 text-xs font-bold text-charcoal shadow-sm transition-all">
+            <span>👋</span>
+            <span id="header-user-name">-</span>
+            <span class="text-mutedText text-[10px]">▾</span>
+          </button>
+        </div>
+
+        <div class="pb-2.5 pt-1 border-t border-borderWarm/60 flex items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-semibold text-charcoal">Sisa jatah:</span>
+            <span id="pinned-remaining" class="font-extrabold text-emeraldFresh tabular-nums text-sm">0 kkal</span>
+          </div>
+          <div class="flex-1 max-w-md h-2.5 bg-borderWarm/70 rounded-full overflow-hidden">
+            <div id="pinned-bar-fill" class="h-full bg-emeraldFresh rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="hidden sm:flex items-center gap-1.5 text-mutedText tabular-nums shrink-0">
+            <span id="pinned-consumed" class="font-bold text-charcoal">0</span>
+            <span>/</span>
+            <span id="pinned-target">2.000 kkal</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-14 pb-28">
+
+      <section id="home" class="space-y-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emeraldLight text-emeraldFresh text-xs font-bold mb-2">
+            <span id="today-date-label"></span>
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-charcoal">
+            Halo, <span id="hero-user-name">-</span>
+          </h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-borderWarm p-6 shadow-soft space-y-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-charcoal">Kalori Hari Ini</h2>
+                <p class="text-xs text-mutedText">Reset tiap pergantian hari</p>
+              </div>
+              <span id="gauge-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emeraldLight text-emeraldFresh">Aman</span>
+            </div>
+
+            <div class="relative flex flex-col items-center justify-center pt-2">
+              <svg viewBox="0 0 300 175" class="w-full max-w-[280px] overflow-visible">
+                <path d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="#EAE4D9" stroke-width="20" stroke-linecap="round" />
+                <g stroke="#C7BEB0" stroke-width="2" stroke-linecap="round">
+                  <line x1="30" y1="150" x2="42" y2="150" />
+                  <line x1="65" y1="65" x2="74" y2="74" />
+                  <line x1="150" y1="30" x2="150" y2="42" />
+                  <line x1="235" y1="65" x2="226" y2="74" />
+                  <line x1="270" y1="150" x2="258" y2="150" />
+                </g>
+                <path id="gauge-arc-fill" d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="#2F7D57" stroke-width="20" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377" />
+                <text x="20" y="170" font-size="11" font-weight="700" fill="#5C6B63">0</text>
+                <text x="140" y="18" font-size="11" font-weight="700" fill="#5C6B63">50%</text>
+                <text x="260" y="170" font-size="11" font-weight="700" fill="#5C6B63">MAX</text>
+
+                <g id="gauge-needle-group" style="transform: rotate(-90deg);">
+                  <polygon points="146,150 154,150 150,52" fill="#1E2B24" />
+                  <circle cx="150" cy="150" r="10" fill="#1E2B24" />
+                  <circle cx="150" cy="150" r="4" fill="#FAF7F2" />
+                </g>
+              </svg>
+
+              <div class="text-center -mt-2">
+                <div class="text-3xl font-extrabold text-charcoal tabular-nums">
+                  <span id="home-consumed">0</span>
+                  <span class="text-base font-semibold text-mutedText">/ <span id="home-target">2.000</span> kkal</span>
+                </div>
+                <p id="home-remaining-wrap" class="text-sm font-semibold text-emeraldFresh mt-1 tabular-nums">
+                  Sisa jatah: <span id="home-remaining">2.000 kkal</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-borderWarm space-y-3.5">
+              <div class="flex items-center justify-between text-xs font-bold text-charcoal uppercase tracking-wider">
+                <span>Makro Harian</span>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
+                  <span>🍞 Karbohidrat</span>
+                  <span class="text-mutedText"><strong id="macro-karbo-val" class="text-charcoal">0g</strong> / <span id="macro-karbo-target">225g</span></span>
+                </div>
+                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
+                  <div id="macro-karbo-bar" class="h-full bg-honey rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
+                  <span>🍗 Protein</span>
+                  <span class="text-mutedText"><strong id="macro-protein-val" class="text-charcoal">0g</strong> / <span id="macro-protein-target">130g</span></span>
+                </div>
+                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
+                  <div id="macro-protein-bar" class="h-full bg-emeraldFresh rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
+                  <span>🥑 Lemak</span>
+                  <span class="text-mutedText"><strong id="macro-lemak-val" class="text-charcoal">0g</strong> / <span id="macro-lemak-target">65g</span></span>
+                </div>
+                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
+                  <div id="macro-lemak-bar" class="h-full bg-coral rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-borderWarm p-6 shadow-soft space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emeraldLight border border-emerald-200 flex items-center justify-center text-xl">📸</div>
+              <div>
+                <p class="text-xs font-bold text-emeraldFresh uppercase tracking-wider">Catat Makanan</p>
+                <h2 class="text-lg font-extrabold text-charcoal">Foto atau Tulis Manual</h2>
+              </div>
+            </div>
+
+            <label for="foodImageInput" class="block relative overflow-hidden rounded-2xl border-2 border-dashed border-emeraldFresh/40 bg-emeraldLight/40 hover:bg-emeraldLight/70 transition-colors cursor-pointer group">
+              <input type="file" id="foodImageInput" accept="image/*" capture="environment" class="hidden" />
+
+              <div id="foodDropPrompt" class="py-7 px-4 text-center space-y-1.5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-borderWarm shadow-sm flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                  🍽️
+                </div>
+                <p class="text-sm font-extrabold text-charcoal">Foto atau pilih gambar makanan</p>
+              </div>
+
+              <div id="foodPreviewWrap" class="hidden relative h-48 bg-charcoal">
+                <img id="foodPreviewImg" src="" alt="Preview Makanan" class="w-full h-full object-cover opacity-90" />
+                <div id="foodScanOverlay" class="hidden absolute inset-0 bg-charcoal/55 backdrop-blur-[1px] flex flex-col items-center justify-center text-white">
+                  <div class="scan-laser absolute left-0 right-0 h-0.5 bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+                  <span class="px-3.5 py-1.5 rounded-full bg-charcoal/80 border border-white/20 text-xs font-bold">
+                    Menghitung kalori...
+                  </span>
+                </div>
+              </div>
+            </label>
+
+            <form id="foodLogForm" class="p-4 sm:p-5 rounded-2xl bg-cream border border-borderWarm space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-charcoal uppercase tracking-wider">Detail Makanan</span>
+                <span id="aiBadgeFood" class="hidden px-2.5 py-0.5 rounded-full bg-honeyLight text-amber-800 border border-amber-200 text-[11px] font-bold">Otomatis dari foto</span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-mutedText mb-1">Nama Makanan</label>
+                <input type="text" id="foodNama" required placeholder="Nasi goreng telur" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-borderWarm text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-mutedText mb-1">Kalori (kkal)</label>
+                  <input type="number" id="foodKalori" required placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-sm font-extrabold text-emeraldFresh tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-mutedText mb-1">Protein (g)</label>
+                  <input type="number" step="0.1" id="foodProtein" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-mutedText mb-1">Karbo (g)</label>
+                  <input type="number" step="0.1" id="foodKarbo" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-mutedText mb-1">Lemak (g)</label>
+                  <input type="number" step="0.1" id="foodLemak" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-emeraldFresh hover:bg-emerald-800 text-white font-extrabold text-sm shadow-sm transition-all active:scale-[0.99]">
+                Simpan
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="fridge" class="space-y-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-honeyLight text-amber-800 text-xs font-bold mb-2">
+            <span>🧊</span> Kulkas
+          </span>
+          <h2 class="text-2xl font-extrabold text-charcoal">Stok Bahan di Kulkas</h2>
+          <p class="text-sm text-mutedText mt-1">Foto isi kulkas atau tambah manual untuk bahan rekomendasi resep.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-borderWarm p-6 shadow-soft space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emeraldLight border border-emerald-200 flex items-center justify-center text-xl">📸</div>
+              <div>
+                <p class="text-xs font-bold text-emeraldFresh uppercase tracking-wider">Tambah Bahan</p>
+                <h3 class="text-base font-extrabold text-charcoal">Foto atau Tulis Manual</h3>
+              </div>
+            </div>
+
+            <label for="fridgeImageInput" class="block relative overflow-hidden rounded-2xl border-2 border-dashed border-emeraldFresh/40 bg-emeraldLight/40 hover:bg-emeraldLight/70 transition-colors cursor-pointer group">
+              <input type="file" id="fridgeImageInput" accept="image/*" capture="environment" class="hidden" />
+
+              <div id="fridgeDropPrompt" class="py-6 px-4 text-center space-y-1.5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-borderWarm shadow-sm flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                  🧊
+                </div>
+                <p class="text-sm font-extrabold text-charcoal">Foto atau pilih gambar isi kulkas</p>
+              </div>
+
+              <div id="fridgePreviewWrap" class="hidden relative h-44 bg-charcoal">
+                <img id="fridgePreviewImg" src="" alt="Preview Kulkas" class="w-full h-full object-cover opacity-90" />
+                <div id="fridgeScanOverlay" class="hidden absolute inset-0 bg-charcoal/55 backdrop-blur-[1px] flex flex-col items-center justify-center text-white">
+                  <div class="scan-laser absolute left-0 right-0 h-0.5 bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+                  <span class="px-3.5 py-1.5 rounded-full bg-charcoal/80 border border-white/20 text-xs font-bold">
+                    Mendeteksi bahan...
+                  </span>
+                </div>
+              </div>
+            </label>
+
+            <form id="fridgeManualForm" class="p-4 rounded-2xl bg-cream border border-borderWarm space-y-3">
+              <span class="block text-xs font-extrabold text-charcoal uppercase tracking-wider">Input Manual</span>
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-7">
+                  <label class="block text-[11px] font-bold text-mutedText mb-1">Nama Bahan</label>
+                  <input id="fridgeNama" type="text" required placeholder="Dada ayam" class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+                </div>
+                <div class="col-span-5">
+                  <label class="block text-[11px] font-bold text-mutedText mb-1">Jumlah</label>
+                  <input id="fridgeJumlah" type="text" placeholder="2 potong" class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emeraldFresh hover:bg-emerald-800 text-white font-extrabold text-sm transition-colors">
+                Tambah
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="bg-white rounded-3xl border border-borderWarm p-6 shadow-soft flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-charcoal">Isi Kulkas</h3>
+                <span class="px-3 py-1 rounded-full bg-emeraldLight text-emeraldFresh text-xs font-extrabold tabular-nums">
+                  <span id="fridge-count-badge">0</span> item
+                </span>
+              </div>
+              <div id="fridge-inventory-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-borderWarm p-6 shadow-soft space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-charcoal">Tambah Cepat</h3>
+                <span class="text-[11px] text-mutedText">Sekali klik</span>
+              </div>
+              <div id="quick-add-grid" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="logs" class="space-y-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emeraldLight text-emeraldFresh text-xs font-bold mb-2">
+            <span>📊</span> Riwayat
+          </span>
+          <h2 class="text-2xl font-extrabold text-charcoal">Catatan & Grafik Kalori</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-borderWarm p-6 shadow-soft flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-charcoal">Makanan Hari Ini</h3>
+              <span id="log-count-badge" class="px-2.5 py-1 rounded-full bg-cream border border-borderWarm text-xs font-bold text-charcoal tabular-nums">0 menu</span>
+            </div>
+            <div id="meal-log-list" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-borderWarm p-6 shadow-soft flex flex-col justify-between space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 id="statsChartTitle" class="text-base font-bold text-charcoal">7 Hari Terakhir</h3>
+                <p class="text-xs text-mutedText">Kalori masuk vs target harian</p>
+              </div>
+              <div class="inline-flex p-1 rounded-xl bg-cream border border-borderWarm">
+                <button id="btnTabWeekly" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-emeraldFresh shadow-sm">Mingguan</button>
+                <button id="btnTabMonthly" type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-mutedText hover:text-charcoal">Bulanan</button>
+              </div>
+            </div>
+
+            <div class="relative pt-6 pb-2 overflow-x-auto">
+              <div id="stats-bars" class="flex items-end gap-2 h-48 pt-4 min-w-[280px]"></div>
+            </div>
+
+            <div class="pt-3 border-t border-borderWarm grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 rounded-xl bg-cream">
+                <span class="block text-mutedText">Hari Tercatat</span>
+                <strong id="statActiveDays" class="text-sm font-extrabold text-charcoal tabular-nums">0 hari</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-cream">
+                <span class="block text-mutedText">Rata-rata</span>
+                <strong id="statAvgMonthly" class="text-sm font-extrabold text-emeraldFresh tabular-nums">0 kkal</strong>
+              </div>
+              <div class="p-2 rounded-xl bg-cream">
+                <span class="block text-mutedText">Total 30 Hari</span>
+                <strong id="statTotalMonthly" class="text-sm font-extrabold text-charcoal tabular-nums">0 kkal</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+      <div id="chat-window" class="hidden mb-3 w-[92vw] sm:w-96 bg-white rounded-3xl border border-borderWarm shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+        <div class="bg-emeraldFresh text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-xl">👨‍🍳</div>
+            <div>
+              <h3 class="text-sm font-extrabold leading-tight">Ide Masak</h3>
+              <p class="text-[11px] text-emerald-100">Sesuai stok kulkas & sisa kalori</p>
+            </div>
+          </div>
+          <button id="btn-close-chat" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <div id="chat-messages" class="p-4 space-y-3 overflow-y-auto flex-1 bg-cream/60 text-sm">
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-honeyLight border border-amber-200 flex items-center justify-center text-sm shrink-0">👨‍🍳</div>
+            <div class="bg-white border border-borderWarm rounded-2xl rounded-tl-none p-3 text-xs text-charcoal shadow-sm">
+              Bingung mau masak apa? Tanyakan aja, nanti disesuaikan sama stok kulkas dan sisa kalorimu.
+            </div>
+          </div>
+        </div>
+
+        <div class="px-4 py-2 bg-white border-t border-borderWarm flex flex-wrap gap-1.5">
+          <button data-prompt="Masak apa dari isi kulkas yang ada sekarang?" class="chat-quick-btn px-2.5 py-1 rounded-full bg-emeraldLight text-emeraldFresh text-[11px] font-bold hover:bg-emerald-100 transition-colors">
+            Dari stok kulkas
+          </button>
+          <button data-prompt="Kasih saran menu di bawah sisa kaloriku hari ini" class="chat-quick-btn px-2.5 py-1 rounded-full bg-honeyLight text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition-colors">
+            Pas sisa kalori
+          </button>
+          <button data-prompt="Rekomendasi menu tinggi protein yang praktis" class="chat-quick-btn px-2.5 py-1 rounded-full bg-cream border border-borderWarm text-charcoal text-[11px] font-bold hover:bg-borderWarm/50 transition-colors">
+            Tinggi protein
+          </button>
+        </div>
+
+        <form id="chat-form" class="p-3 bg-white border-t border-borderWarm flex items-center gap-2">
+          <input id="chat-input" type="text" required placeholder="Tanya ide resep..." class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-borderWarm text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emeraldFresh text-white text-xs font-bold hover:bg-emerald-800 transition-colors">Kirim</button>
+        </form>
+      </div>
+
+      <button id="btn-open-chat" class="flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-emeraldFresh hover:bg-emerald-800 text-white shadow-lg hover:shadow-xl transition-all active:scale-95">
+        <span class="text-xl">👨‍🍳</span>
+        <span class="text-sm font-extrabold pr-1">Ide Masak</span>
+      </button>
+    </div>
+
+    <div id="fridgeScanModal" class="hidden fixed inset-0 z-[60] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border border-borderWarm max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-charcoal">Bahan Terdeteksi</h3>
+          </div>
+          <button id="btnCloseFridgeModal" class="w-8 h-8 rounded-full bg-cream hover:bg-borderWarm flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <p class="text-xs text-mutedText">Pilih bahan yang mau dimasukkan ke kulkas:</p>
+        <div id="detectedFridgeList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button id="btnCancelFridgeModal" class="py-2.5 rounded-xl bg-cream border border-borderWarm text-charcoal font-bold text-xs hover:bg-borderWarm/50">Batal</button>
+          <button id="btnConfirmFridgeModal" class="py-2.5 rounded-xl bg-emeraldFresh text-white font-extrabold text-xs hover:bg-emerald-800">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="profileModal" class="hidden fixed inset-0 z-[60] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border border-borderWarm max-w-md w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold text-charcoal">Profil</h3>
+          </div>
+          <button id="btnCloseProfile" type="button" class="w-8 h-8 rounded-full bg-cream hover:bg-borderWarm flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <form id="profileForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-mutedText mb-1">Nama</label>
+            <input id="profNama" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-mutedText mb-1">Berat (kg)</label>
+              <input id="profBerat" type="number" step="0.1" required class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-mutedText mb-1">Tinggi (cm)</label>
+              <input id="profTinggi" type="number" step="0.1" required class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-mutedText mb-1">Usia</label>
+              <input id="profUsia" type="number" required class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emeraldFresh" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-mutedText mb-1">Gender</label>
+              <select id="profGender" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh">
+                <option value="Male">Laki-laki</option>
+                <option value="Female">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-mutedText mb-1">Aktivitas</label>
+              <select id="profAktivitas" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh">
+                <option value="Sedentary">Jarang gerak (0x)</option>
+                <option value="Semi-Active">Ringan (1–2x/mgg)</option>
+                <option value="Normal">Sedang (3x/mgg)</option>
+                <option value="Active">Aktif (4–5x/mgg)</option>
+                <option value="Very Active">Sangat aktif (6–7x/mgg)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-mutedText mb-1">Target</label>
+            <select id="profTujuan" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderWarm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldFresh">
+              <option value="lose">Turunkan BB (-400 kkal)</option>
+              <option value="maintain">Jaga BB</option>
+              <option value="gain">Naikkan BB (+350 kkal)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emeraldFresh hover:bg-emerald-800 text-white font-extrabold text-sm shadow-sm transition-all">
+            Simpan
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-borderWarm">
+          <button id="btnLogout" type="button" class="w-full py-2.5 rounded-2xl bg-coralLight text-coral border border-coral/25 hover:bg-coral hover:text-white text-xs font-extrabold transition-colors">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
