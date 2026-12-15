@@ -1,6 +1,7 @@
 import json
 import os
 import secrets
+import time
 from datetime import date, timedelta
 from typing import List
 
@@ -16,11 +17,18 @@ from pydantic import BaseModel
 
 from database import calculate_tdee, get_db, hash_password, init_db, verify_password
 
+os.environ.setdefault("TZ", "Asia/Jakarta")
+if hasattr(time, "tzset"):
+    time.tzset()
+
 load_dotenv()
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 app = FastAPI(title="Caloreal API")
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 app.add_middleware(
     CORSMiddleware,
@@ -31,7 +39,6 @@ app.add_middleware(
 
 init_db()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 SCAN_MODELS = [
     "gemini-4-hydrogen",
@@ -39,8 +46,21 @@ SCAN_MODELS = [
     "gemini-3.5-flash-lite",
 ]
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+_genai_client = None
 security = HTTPBearer()
+
+
+def get_genai_client():
+    global _genai_client
+    if _genai_client is None:
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise HTTPException(
+                status_code=500,
+                detail="GEMINI_API_KEY belum diset di Environment Variables",
+            )
+        _genai_client = genai.Client(api_key=api_key)
+    return _genai_client
 
 
 class RegisterRequest(BaseModel):
@@ -101,6 +121,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
 
 
 def generate_scan_with_fallback(contents, config=None):
+    client = get_genai_client()
     last_error = None
     for model_name in SCAN_MODELS:
         try:
@@ -321,6 +342,8 @@ async def scan_food(file: UploadFile = File(...), current_user=Depends(get_curre
             config=types.GenerateContentConfig(response_mime_type="application/json"),
         )
         return json.loads(response.text)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal memproses foto: {str(e)}")
 
@@ -381,6 +404,8 @@ async def scan_fridge(file: UploadFile = File(...), current_user=Depends(get_cur
             config=types.GenerateContentConfig(response_mime_type="application/json"),
         )
         return json.loads(response.text)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal memproses foto kulkas: {str(e)}")
 
@@ -437,11 +462,14 @@ def chat_recipe(req: ChatRequest, current_user=Depends(get_current_user)):
     )
 
     try:
+        client = get_genai_client()
         response = client.models.generate_content(
             model=GEMINI_MODEL,
             contents=f"{system_context}\n\nPertanyaan user: {req.message}",
         )
         return {"reply": response.text}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal memanggil AI: {str(e)}")
 
@@ -517,4 +545,4 @@ def get_stats(current_user=Depends(get_current_user)):
 
 @app.get("/")
 def serve_frontend():
-    return FileResponse("static/index.html")
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))

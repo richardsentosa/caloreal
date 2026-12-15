@@ -1,18 +1,34 @@
-import sqlite3
 import hashlib
+import os
 import secrets
+import sqlite3
+import time
 
-DB_NAME = "caloreal.db"
+os.environ.setdefault("TZ", "Asia/Jakarta")
+if hasattr(time, "tzset"):
+    time.tzset()
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+if os.getenv("DATABASE_PATH"):
+    DB_NAME = os.getenv("DATABASE_PATH")
+elif os.getenv("VERCEL"):
+    DB_NAME = "/tmp/caloreal.db"
+else:
+    DB_NAME = os.path.join(BASE_DIR, "caloreal.db")
+
 
 def get_db():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
+
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
     pwd_hash = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
     return f"{salt}${pwd_hash}"
+
 
 def verify_password(password: str, stored_hash: str) -> bool:
     parts = stored_hash.split("$")
@@ -21,6 +37,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
     salt, original_hash = parts
     check_hash = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
     return secrets.compare_digest(check_hash, original_hash)
+
 
 def calculate_tdee(berat: float, tinggi: float, usia: int, gender: str, aktivitas: str, tujuan: str = "maintain") -> int:
     if gender.lower() == "male":
@@ -45,6 +62,7 @@ def calculate_tdee(berat: float, tinggi: float, usia: int, gender: str, aktivita
         target = tdee
 
     return max(1200, round(target))
+
 
 def init_db():
     conn = get_db()
