@@ -291,18 +291,35 @@
               </div>
             </div>
 
-            <label for="foodImageInput" class="block relative overflow-hidden rounded-2xl border-2 border-dashed border-emeraldFresh/40 bg-emeraldLight/40 hover:bg-emeraldLight/70 transition-colors cursor-pointer group">
-              <input type="file" id="foodImageInput" accept="image/*" capture="environment" class="hidden" />
+            <div class="relative overflow-hidden rounded-2xl border-2 border-dashed border-emeraldFresh/40 bg-emeraldLight/40 transition-colors">
+              <input type="file" id="foodCameraInput" accept="image/*" capture="environment" class="hidden" />
+              <input type="file" id="foodImageInput" accept="image/*" class="hidden" />
 
-              <div id="foodDropPrompt" class="py-7 px-4 text-center space-y-1.5">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-borderWarm shadow-sm flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+              <div id="foodDropPrompt" class="py-6 px-4 text-center space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-borderWarm shadow-sm flex items-center justify-center text-2xl">
                   🍽️
                 </div>
-                <p class="text-sm font-extrabold text-charcoal">Foto atau pilih gambar makanan</p>
+                <p class="text-sm font-extrabold text-charcoal">Scan makanan dari kamera atau galeri</p>
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+                  <label for="foodCameraInput" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldFresh hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer transition-colors">
+                    📷 Ambil Foto
+                  </label>
+                  <label for="foodImageInput" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-cream text-charcoal border border-borderWarm text-xs font-bold shadow-sm cursor-pointer transition-colors">
+                    🖼️ Pilih dari Galeri
+                  </label>
+                </div>
               </div>
 
               <div id="foodPreviewWrap" class="hidden relative h-48 bg-charcoal">
                 <img id="foodPreviewImg" src="" alt="Preview Makanan" class="w-full h-full object-cover opacity-90" />
+                <div id="foodPreviewActions" class="hidden absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+                  <label for="foodCameraInput" class="px-2.5 py-1.5 rounded-lg bg-charcoal/80 hover:bg-charcoal text-white text-[11px] font-bold backdrop-blur-sm cursor-pointer transition-colors">
+                    📷 Foto Ulang
+                  </label>
+                  <label for="foodImageInput" class="px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white text-charcoal text-[11px] font-bold backdrop-blur-sm cursor-pointer transition-colors">
+                    🖼️ Galeri
+                  </label>
+                </div>
                 <div id="foodScanOverlay" class="hidden absolute inset-0 bg-charcoal/55 backdrop-blur-[1px] flex flex-col items-center justify-center text-white">
                   <div class="scan-laser absolute left-0 right-0 h-0.5 bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
                   <span class="px-3.5 py-1.5 rounded-full bg-charcoal/80 border border-white/20 text-xs font-bold">
@@ -310,7 +327,7 @@
                   </span>
                 </div>
               </div>
-            </label>
+            </div>
 
             <form id="foodLogForm" class="p-4 sm:p-5 rounded-2xl bg-cream border border-borderWarm space-y-3.5">
               <div class="flex items-center justify-between">
@@ -369,14 +386,23 @@
               </div>
             </div>
 
-            <label for="fridgeImageInput" class="block relative overflow-hidden rounded-2xl border-2 border-dashed border-emeraldFresh/40 bg-emeraldLight/40 hover:bg-emeraldLight/70 transition-colors cursor-pointer group">
-              <input type="file" id="fridgeImageInput" accept="image/*" capture="environment" class="hidden" />
+            <div class="relative overflow-hidden rounded-2xl border-2 border-dashed border-emeraldFresh/40 bg-emeraldLight/40 transition-colors">
+              <input type="file" id="fridgeCameraInput" accept="image/*" capture="environment" class="hidden" />
+              <input type="file" id="fridgeImageInput" accept="image/*" class="hidden" />
 
-              <div id="fridgeDropPrompt" class="py-6 px-4 text-center space-y-1.5">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-borderWarm shadow-sm flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+              <div id="fridgeDropPrompt" class="py-6 px-4 text-center space-y-3">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-white border border-borderWarm shadow-sm flex items-center justify-center text-2xl">
                   🧊
                 </div>
-                <p class="text-sm font-extrabold text-charcoal">Foto atau pilih gambar isi kulkas</p>
+                <p class="text-sm font-extrabold text-charcoal">Scan isi kulkas dari kamera atau galeri</p>
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+                  <label for="fridgeCameraInput" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldFresh hover:bg-emerald-800 text-white text-xs font-bold shadow-sm cursor-pointer transition-colors">
+                    📷 Ambil Foto
+                  </label>
+                  <label for="fridgeImageInput" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-cream text-charcoal border border-borderWarm text-xs font-bold shadow-sm cursor-pointer transition-colors">
+                    🖼️ Pilih dari Galeri
+                  </label>
+                </div>
               </div>
 
               <div id="fridgePreviewWrap" class="hidden relative h-44 bg-charcoal">
@@ -388,7 +414,7 @@
                   </span>
                 </div>
               </div>
-            </label>
+            </div>
 
             <form id="fridgeManualForm" class="p-4 rounded-2xl bg-cream border border-borderWarm space-y-3">
               <span class="block text-xs font-extrabold text-charcoal uppercase tracking-wider">Input Manual</span>

@@ -94,11 +94,17 @@ function compressImage(file, maxWidth = 1024, quality = 0.82) {
         canvas.height = height;
         canvas.getContext("2d").drawImage(img, 0, 0, width, height);
         canvas.toBlob((blob) => {
-          resolve(new File([blob], "photo.jpg", { type: "image/jpeg" }));
+          if (blob) {
+            resolve(new File([blob], "photo.jpg", { type: "image/jpeg" }));
+          } else {
+            resolve(file);
+          }
         }, "image/jpeg", quality);
       };
+      img.onerror = () => resolve(file);
       img.src = event.target.result;
     };
+    reader.onerror = () => resolve(file);
     reader.readAsDataURL(file);
   });
 }
@@ -107,16 +113,20 @@ function setDropzoneState(prefix, state, imageUrl = "") {
   const prompt = el(`${prefix}DropPrompt`);
   const wrap = el(`${prefix}PreviewWrap`);
   const overlay = el(`${prefix}ScanOverlay`);
+  const actions = el(`${prefix}PreviewActions`);
 
   if (state === "scanning") {
     prompt.classList.add("hidden");
     wrap.classList.remove("hidden");
     el(`${prefix}PreviewImg`).src = imageUrl;
     overlay.classList.remove("hidden");
+    if (actions) actions.classList.add("hidden");
   } else if (state === "preview") {
     overlay.classList.add("hidden");
+    if (actions) actions.classList.remove("hidden");
   } else {
     overlay.classList.add("hidden");
+    if (actions) actions.classList.add("hidden");
     wrap.classList.add("hidden");
     prompt.classList.remove("hidden");
   }
@@ -438,7 +448,7 @@ el("profileForm").addEventListener("submit", async (e) => {
   }
 });
 
-el("foodImageInput").addEventListener("change", async (e) => {
+async function handleFoodImageUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
 
@@ -463,7 +473,10 @@ el("foodImageInput").addEventListener("change", async (e) => {
   } finally {
     e.target.value = "";
   }
-});
+}
+
+el("foodCameraInput").addEventListener("change", handleFoodImageUpload);
+el("foodImageInput").addEventListener("change", handleFoodImageUpload);
 
 el("foodLogForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -488,7 +501,7 @@ el("foodLogForm").addEventListener("submit", async (e) => {
   loadSummary();
 });
 
-el("fridgeImageInput").addEventListener("change", async (e) => {
+async function handleFridgeImageUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
 
@@ -520,7 +533,10 @@ el("fridgeImageInput").addEventListener("change", async (e) => {
     setDropzoneState("fridge", "reset");
     e.target.value = "";
   }
-});
+}
+
+el("fridgeCameraInput").addEventListener("change", handleFridgeImageUpload);
+el("fridgeImageInput").addEventListener("change", handleFridgeImageUpload);
 
 const closeFridgeModal = () => el("fridgeScanModal").classList.add("hidden");
 el("btnCloseFridgeModal").addEventListener("click", closeFridgeModal);
