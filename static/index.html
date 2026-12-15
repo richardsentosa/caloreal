@@ -250,37 +250,51 @@
                 <span>Makro Harian</span>
               </div>
 
-              <div>
-                <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
-                  <span>🍞 Karbohidrat</span>
-                  <span class="text-mutedText"><strong id="macro-karbo-val" class="text-charcoal">0g</strong> / <span id="macro-karbo-target">225g</span></span>
-                </div>
-                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
-                  <div id="macro-karbo-bar" class="h-full bg-honey rounded-full transition-all duration-500" style="width: 0%;"></div>
-                </div>
-              </div>
+              <details>
+                <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none">
+                  <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
+                    <span>🍞 Karbohidrat <span class="text-mutedText text-[10px]">▾</span></span>
+                    <span class="text-mutedText"><strong id="macro-karbo-val" class="text-charcoal">0g</strong> / <span id="macro-karbo-target">225g</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
+                    <div id="macro-karbo-bar" class="h-full bg-honey rounded-full transition-all duration-500" style="width: 0%;"></div>
+                  </div>
+                </summary>
+                <p class="mt-2 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-[11px] text-mutedText">
+                  Contoh: nasi putih/merah, ubi-ubian, singkong, kentang, jagung, roti, oat, mi.
+                </p>
+              </details>
 
-              <div>
-                <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
-                  <span>🍗 Protein</span>
-                  <span class="text-mutedText"><strong id="macro-protein-val" class="text-charcoal">0g</strong> / <span id="macro-protein-target">130g</span></span>
-                </div>
-                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
-                  <div id="macro-protein-bar" class="h-full bg-emeraldFresh rounded-full transition-all duration-500" style="width: 0%;"></div>
-                </div>
-              </div>
+              <details>
+                <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none">
+                  <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
+                    <span>🍗 Protein <span class="text-mutedText text-[10px]">▾</span></span>
+                    <span class="text-mutedText"><strong id="macro-protein-val" class="text-charcoal">0g</strong> / <span id="macro-protein-target">130g</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
+                    <div id="macro-protein-bar" class="h-full bg-emeraldFresh rounded-full transition-all duration-500" style="width: 0%;"></div>
+                  </div>
+                </summary>
+                <p class="mt-2 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-[11px] text-mutedText">
+                  Contoh: telur, ayam, daging sapi, ikan, udang, tahu, tempe, susu, yogurt.
+                </p>
+              </details>
 
-              <div>
-                <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
-                  <span>🥑 Lemak</span>
-                  <span class="text-mutedText"><strong id="macro-lemak-val" class="text-charcoal">0g</strong> / <span id="macro-lemak-target">65g</span></span>
-                </div>
-                <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
-                  <div id="macro-lemak-bar" class="h-full bg-coral rounded-full transition-all duration-500" style="width: 0%;"></div>
-                </div>
-              </div>
+              <details>
+                <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none">
+                  <div class="flex justify-between text-xs font-semibold mb-1 tabular-nums">
+                    <span>🥑 Lemak <span class="text-mutedText text-[10px]">▾</span></span>
+                    <span class="text-mutedText"><strong id="macro-lemak-val" class="text-charcoal">0g</strong> / <span id="macro-lemak-target">65g</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden border border-borderWarm/50">
+                    <div id="macro-lemak-bar" class="h-full bg-coral rounded-full transition-all duration-500" style="width: 0%;"></div>
+                  </div>
+                </summary>
+                <p class="mt-2 px-3 py-2 rounded-xl bg-cream border border-borderWarm text-[11px] text-mutedText">
+                  Contoh: alpukat, minyak goreng/zaitun, mentega, keju, kacang-kacangan, santan, kuning telur.
+                </p>
+              </details>
             </div>
-          </div>
 
           <div class="lg:col-span-7 bg-white rounded-3xl border border-borderWarm p-6 shadow-soft space-y-5">
             <div class="flex items-center gap-3">
